@@ -1,0 +1,9 @@
+import base64, json, time
+def jwt_exp(token):
+    payload = token.split(".")[1]
+    payload += "=" * (-len(payload) % 4)
+    return json.loads(base64.urlsafe_b64decode(payload)).get("exp")
+
+
+token="eyJhbGciOiJSUzI1NiIsImtpZCI6IjgyOTJCQzNDQTI0QjlDRUFDREUyOThFRUNBRUQzMjQ3N0Q5MjIyMzQiLCJ4NXQiOiJncEs4UEtKTG5Pck40cGp1eXUweVIzMlNJalEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwOTAvIiwiZXhwIjoxNzk2MTk2NTY1LCJpYXQiOjE3OTYxOTQ3NjUsImF1ZCI6InJ0dS1lMmMzNTEyNS1iOTRmLTRlMWYtODRiMS0zN2RkMTllMmE0YTIiLCJqdGkiOiI4YTA5YzAzNS1iMGQ1LTRjOGEtOWZkMC04MTNmMjZjMDI1ZTAiLCJzdWIiOiI3MjBEODc0Mi1ENUIzLTRDOTUtODlGMi1CRjM5ODgwRUU1QkUiLCJuYW1lIjoibG9jYWxhZG1pbiIsIm9pX3Rrbl9pZCI6ImQ5YzczOTUyLWJjZjMtNGRkNS05MDM5LTRiNTc1MWZmZjA1ZCJ9.MkPpaMQkgzNkfuZSlKmTSH3r35UmJwwSI8z_VMkiQktoFSV3tneLd8gkqztckQLqVfL9iNz20MA2TxKEnWKKNnp5IeQuoXhpvAU7bhAZyvJsLtZH8R6rWzMFA_8yHnIvci8ukhXEHBcXAUf1dd_MT_q9euvoHh5Grf1ZSaOjVeZyEvvTOlZ7RalvIIu69ymlQbYKoUsSPVtmG4P0v9dWRRaOES8IHZuEBYKczz1wEGd6_gsp4zWtzuFE6mT4CPmhCwxiBx8xWSL8v2eNMhdMslZMoe-hz-lHLDkm-Glp6i80w22vKCiLqu-A1W0xbX_OUUPOEasMB2Wz319IRAu4Jw"
+print(jwt_exp(token) - time.time())   # seconds left
