@@ -17,6 +17,13 @@ ENV/
 .env
 .env.local
 
+# SQLite database files
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+
 # Testing & tooling
 .pytest_cache/
 .coverage
@@ -27,3 +34,8 @@ htmlcov/
 # IDEs
 .vscode/
 .idea/
+
+
+otdr_kaspersky_root.pem
+otdr_smoke_test.py
+otdr-test-script.py
