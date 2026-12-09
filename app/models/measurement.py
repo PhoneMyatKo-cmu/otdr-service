@@ -53,6 +53,7 @@ class MeasurementRecord:
     fetch_attempts: int
     error_code: str | None
     error_message: str | None
+    external_ref: dict[str, Any] | None = None
 
 
 @dataclass(slots=True)

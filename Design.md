@@ -241,7 +241,21 @@ All result resources are nested under `/measurements/{id}/...` because measureme
   - `format=Cidm` → JSON (`response.json()`)
   - `format=Sor` → binary `.sor` bytes (`response.content`)
 
-## 13. Open items
+## 13. MQTT result publishing
+- After CIDM and SOR have been fetched and the result is saved, the poller publishes one JSON message to `otdr/measurement_result`.
+- The publisher connects to `MQTT_BROKER` and `MQTT_PORT` (defaults: `localhost:1883`); configure these to the broker's reachable host and port.
+- QoS is `0` and retain is `false`.
+- Payload:
+  ```json
+  {
+    "measurement_id": "1",
+    "status": "complete",
+    "result": {}
+  }
+  ```
+  `measurement_id` is the service's measurement ID as a string, and `result` contains the device's CIDM JSON object.
+
+## 14. Open items
 - Failure or abort status value from the EXFO device.
 - Does the device have a cancel endpoint (e.g. `DELETE /api/measurements/{id}`)?
 - Verify CIDM `DataPoints.Points` decoding (uint16 LE, dB × 1000) against the `.sor` file.

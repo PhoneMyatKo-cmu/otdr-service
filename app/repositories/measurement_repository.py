@@ -71,6 +71,11 @@ def _row_to_measurement(row: aiosqlite.Row) -> MeasurementRecord:
         fetch_attempts=row["fetch_attempts"],
         error_code=row["error_code"],
         error_message=row["error_message"],
+        external_ref=(
+            json.loads(row["external_ref_json"])
+            if row["external_ref_json"] is not None
+            else None
+        ),
     )
 
 
@@ -104,19 +109,31 @@ class MeasurementRepository(BaseRepository[MeasurementRecord]):
         port: int,
         parameters: dict[str, Any],
         created_at: datetime,
+        external_ref: dict[str, Any] | None = None,
     ) -> MeasurementRecord:
         created_iso = _dt_to_iso(created_at)
         assert created_iso is not None
         params_json = json.dumps(parameters)
+        external_ref_json = (
+            json.dumps(external_ref) if external_ref is not None else None
+        )
 
         async with self._write_lock:
             try:
                 cursor = await self._conn.execute(
                     """
-                    INSERT INTO measurements (port, status, parameters, created_at)
-                    VALUES (?, ?, ?, ?)
+                    INSERT INTO measurements (
+                        port, status, parameters, created_at, external_ref_json
+                    )
+                    VALUES (?, ?, ?, ?, ?)
                     """,
-                    (port, MeasurementStatus.PENDING.value, params_json, created_iso),
+                    (
+                        port,
+                        MeasurementStatus.PENDING.value,
+                        params_json,
+                        created_iso,
+                        external_ref_json,
+                    ),
                 )
                 measurement_id = cursor.lastrowid
                 await self._conn.commit()
@@ -145,6 +162,7 @@ class MeasurementRepository(BaseRepository[MeasurementRecord]):
             fetch_attempts=0,
             error_code=None,
             error_message=None,
+            external_ref=external_ref,
         )
 
     async def get_active(self) -> MeasurementRecord | None:

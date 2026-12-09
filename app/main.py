@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import get_settings
 from app.core.database import close_database, open_database
+from app.external.mqtt_publisher import MqttResultPublisher
 from app.external.otdr_client import OtdrClient
 from app.repositories.measurement_repository import MeasurementRepository
 from app.routers.api import api_router
@@ -30,10 +31,12 @@ async def lifespan(app: FastAPI):
     conn = await open_database(settings.sqlite_db_path)
     repository = MeasurementRepository(conn)
     client = OtdrClient(settings)
+    result_publisher = MqttResultPublisher(settings)
     service = MeasurementService(
         repository=repository,
         client=client,
         settings=settings,
+        result_publisher=result_publisher,
     )
 
     app.state.measurement_service = service

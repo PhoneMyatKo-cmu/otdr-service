@@ -29,7 +29,7 @@ async def start_measurement(
     payload: MeasurementCreateRequest = Body(default_factory=MeasurementCreateRequest),
     service: MeasurementService = Depends(get_measurement_service),
 ) -> MeasurementResponse:
-    record = await service.start_measurement(payload.to_client_request())
+    record = await service.start_measurement(payload.to_client_request(),payload.external_ref)
     return MeasurementResponse.from_record(record)
 
 

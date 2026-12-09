@@ -9,6 +9,7 @@ dependencies = [
     "pydantic-settings>=2.6.0",
     "httpx>=0.28.0",
     "aiosqlite>=0.20.0",
+    "aiomqtt>=2.4.0",
 ]
 
 [project.optional-dependencies]

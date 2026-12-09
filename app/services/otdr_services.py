@@ -6,7 +6,7 @@ import dataclasses
 from datetime import datetime, timedelta
 import json
 import logging
-from typing import Any, Callable
+from typing import Any, Callable, Protocol
 
 from app.core.config import Settings, get_settings
 from app.external.otdr_client import (
@@ -30,6 +30,14 @@ from app.utils.datetime import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+class ResultPublisher(Protocol):
+    async def publish_result(
+        self,
+        measurement_id: str,
+        result: dict[str, Any],
+    ) -> None: ...
 
 
 class MeasurementServiceError(Exception):
@@ -87,15 +95,18 @@ class MeasurementService:
                  repository:MeasurementRepository,
                  client:OtdrClient,
                  settings:Settings | None =None,
-                 clock:Callable[[], datetime] =utc_now):
+                 clock:Callable[[], datetime] =utc_now,
+                 *,
+                 result_publisher: ResultPublisher):
 
         self._repository=repository
         self._client=client
         self._settings= settings or get_settings()
         self._clock=clock
+        self._result_publisher = result_publisher
 
 
-    async def start_measurement(self, request:OtdrMeasurementRequest) -> MeasurementRecord:
+    async def start_measurement(self, request:OtdrMeasurementRequest, external_ref = None) -> MeasurementRecord:
         req=request or OtdrMeasurementRequest()
         if not 1<=req.port <= self._settings.otdr_max_ports:
             raise InvalidPortError()
@@ -104,7 +115,7 @@ class MeasurementService:
         try:
             record=await self._repository.create_pending(port=req.port,
                                                      parameters=dataclasses.asdict(req),
-                                                     created_at=now)
+                                                     created_at=now,external_ref=external_ref)
         except  ActiveMeasurementExistsError:
             active=await self._repository.get_active()
             raise DeviceBusyServiceError(active_measurement_id=active.id if active else None)
@@ -289,6 +300,8 @@ class MeasurementService:
             sor_blob=sor,
             summary=ResultSummary(),
         )
+        await self._result_publisher.publish_result(str(m.id), cidm)
+        logger.info("Published CIDM result for measurement %d to MQTT", m.id)
 
     async def get_device_status(self) -> DeviceStatus:
         active = await self._repository.get_active()

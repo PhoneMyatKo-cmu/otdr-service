@@ -10,6 +10,7 @@ from app.models.measurement import (
     ResultSummary,
 )
 from app.repositories.measurement_repository import MeasurementRepository
+from app.schemas.measurement import MeasurementResponse
 
 
 @pytest_asyncio.fixture
@@ -27,19 +28,25 @@ def _utc(offset_s: int = 0) -> datetime:
 
 @pytest.mark.asyncio
 async def test_create_pending_and_get_active(repo: MeasurementRepository) -> None:
+    external_ref = {"system": "inventory", "ticket": "ABC-123"}
     created = await repo.create_pending(
         port=1,
         parameters={"duration_s": 15, "wavelength_nm": 1650},
         created_at=_utc(0),
+        external_ref=external_ref,
     )
     assert created.id == 1
     assert created.status == MeasurementStatus.PENDING
     assert created.port == 1
+    assert created.external_ref == external_ref
 
     active = await repo.get_active()
     assert active is not None
     assert active.id == 1
     assert active.parameters == {"duration_s": 15, "wavelength_nm": 1650}
+    assert active.external_ref == external_ref
+    response = MeasurementResponse.from_record(active)
+    assert response.model_dump()["external_ref"] == external_ref
 
 
 @pytest.mark.asyncio

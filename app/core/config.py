@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
     log_level: str = "INFO"
 
+    # MQTT result publishing
+    mqtt_broker: str = "localhost"
+    mqtt_port: int = Field(default=1883, ge=1, le=65535)
+
     # EXFO OTDR device connection & auth
     otdr_base_url: str = "https://192.168.60.104/api"
     otdr_username: str = ""

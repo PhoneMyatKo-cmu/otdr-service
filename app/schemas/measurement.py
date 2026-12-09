@@ -21,6 +21,7 @@ class MeasurementCreateRequest(BaseModel):
     splice_loss_threshold: float = 0.02
     reflectance_threshold: float = -75.0
     end_of_fiber_threshold: float = 4.0
+    external_ref: dict[str, Any] | None = None
 
     def to_client_request(self) -> OtdrMeasurementRequest:
         return OtdrMeasurementRequest(
@@ -66,6 +67,7 @@ class MeasurementResponse(BaseModel):
     device_status: str | None = None
     progress: float
     parameters: dict[str, Any]
+    external_ref: dict[str, Any] | None = None
     created_at: datetime
     started_at: datetime | None = None
     deadline: datetime | None = None
@@ -92,6 +94,7 @@ class MeasurementResponse(BaseModel):
             device_status=record.device_status,
             progress=record.progress,
             parameters=record.parameters,
+            external_ref=record.external_ref,
             created_at=record.created_at,
             started_at=record.started_at,
             deadline=record.deadline,

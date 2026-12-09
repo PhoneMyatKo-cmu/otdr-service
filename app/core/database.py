@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS measurements (
     progress              REAL NOT NULL DEFAULT 0.0,
     fetch_attempts        INTEGER NOT NULL DEFAULT 0,
     error_code            TEXT,
-    error_message         TEXT
+    error_message         TEXT,
+    external_ref_json     TEXT
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_measurement
@@ -68,6 +69,12 @@ async def open_database(db_path: Path | str) -> aiosqlite.Connection:
     await conn.execute("PRAGMA journal_mode = WAL;")
     await conn.execute("PRAGMA busy_timeout = 5000;")
     await conn.executescript(SCHEMA_SQL)
+    cursor = await conn.execute("PRAGMA table_info(measurements)")
+    measurement_columns = {row["name"] for row in await cursor.fetchall()}
+    if "external_ref_json" not in measurement_columns:
+        await conn.execute(
+            "ALTER TABLE measurements ADD COLUMN external_ref_json TEXT"
+        )
     await conn.commit()
     return conn
 
